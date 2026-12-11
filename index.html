@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aniol descubre</title>
+<meta name="theme-color" content="#E8D4A8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Aniol">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-rosa" viewBox="0 0 64 64"><circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="2.5 3"/><circle cx="32" cy="32" r="21" fill="none" stroke="currentColor" stroke-width="1"/><path d="M32 3 37 32 32 61 27 32Z" fill="currentColor" opacity=".9"/><path d="M3 32 32 27 61 32 32 37Z" fill="currentColor" opacity=".45"/><path d="M12 12 33.5 30.5 52 52 30.5 33.5Z" fill="currentColor" opacity=".25"/><path d="M52 12 33.5 33.5 12 52 30.5 30.5Z" fill="currentColor" opacity=".25"/><path d="M32 3 37 32H27Z" fill="#A8352A"/><circle cx="32" cy="32" r="3" fill="#F3E4C4" stroke="currentColor" stroke-width="1.2"/></symbol>
+    <symbol id="i-nota" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.2" cy="18" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="17.2" cy="16" rx="3" ry="2.4" fill="currentColor"/></symbol>
+    <symbol id="i-cuadro" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="7" width="13" height="10" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 15.5 9.5 11l3 3 2-2 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></symbol>
+    <symbol id="i-catalejo" viewBox="0 0 24 24"><path d="M2.5 15.5 15 8.2l1.8 3.1L4.3 18.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 8.2 19.3 5.7l2.2 3.8-4.3 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 14.6 7.5 21M9.2 14.6 13 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+<div id="app">
+  <header class="top">
+    <svg class="rosa" aria-hidden="true"><use href="#i-rosa"/></svg>
+    <div class="hello">
+      <div class="eyebrow">Un tesoro cada día</div>
+      <div class="hi" id="hi">Para contarle a Aniol</div>
+      <div class="sub" id="sub"></div>
+    </div>
+  </header>
+
+  <div class="voyage" id="voyage" aria-hidden="true">
+    <svg viewBox="0 0 320 44">
+      <path id="ruta" d="M10 30 C 45 8, 75 40, 110 24 S 170 6, 205 24 S 265 40, 300 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 5" stroke-linecap="round" opacity=".55"/>
+      <path id="ruta-hecha" d="M10 30 C 45 8, 75 40, 110 24 S 170 6, 205 24 S 265 40, 300 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-dasharray="5 5" stroke-linecap="round"/>
+      <circle cx="10" cy="30" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <g class="xfin" transform="translate(304 15)"><path d="M-6 -6 6 6M6 -6 -6 6" stroke="#A8352A" stroke-width="3" stroke-linecap="round"/></g>
+      <g id="barco"><circle r="6.5" fill="#A8352A" stroke="#F3E4C4" stroke-width="2"/></g>
+    </svg>
+    <div class="voyage-lab" id="voyage-lab"></div>
+  </div>
+
+  <div class="daynav">
+    <button class="nav" id="prev" aria-label="Día anterior">‹</button>
+    <div class="daylabel" id="daylabel">Hoy</div>
+    <button class="nav" id="next" aria-label="Día siguiente">›</button>
+  </div>
+
+  <div id="bday" class="bday" hidden></div>
+
+  <main id="main">
+    <section class="card song" id="tab-cancion"></section>
+    <section class="card art" id="tab-cuadro" hidden></section>
+    <section class="card fact" id="tab-curiosidad" hidden></section>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="cancion"><svg class="ti" aria-hidden="true"><use href="#i-nota"/></svg><span>Canción</span><i class="dot"></i></button>
+    <button class="tab" data-tab="cuadro"><svg class="ti" aria-hidden="true"><use href="#i-cuadro"/></svg><span>Cuadro</span><i class="dot"></i></button>
+    <button class="tab" data-tab="curiosidad"><svg class="ti" aria-hidden="true"><use href="#i-catalejo"/></svg><span>Curiosidad</span><i class="dot"></i></button>
+  </nav>
+</div>
+
+<div id="viewer" class="viewer" hidden><img alt=""><button class="close" aria-label="Cerrar">✕</button></div>
+
+<script src="config.js"></script>
+<!-- Tandas de contenido: cada nueva se añade AL FINAL de su grupo -->
+<script src="data/canciones-1.js"></script>
+<script src="data/canciones-2.js"></script>
+<script src="data/canciones-3.js"></script>
+<script src="data/canciones-4.js"></script>
+<script src="data/canciones-5.js"></script>
+<script src="data/canciones-6.js"></script>
+<script src="data/cuadros-1.js"></script>
+<script src="data/cuadros-2.js"></script>
+<script src="data/cuadros-3.js"></script>
+<script src="data/cuadros-4.js"></script>
+<script src="data/cuadros-5.js"></script>
+<script src="data/cuadros-6.js"></script>
+<script src="data/cuadros-7.js"></script>
+<script src="data/cuadros-8.js"></script>
+<script src="data/cuadros-9.js"></script>
+<script src="data/cuadros-10.js"></script>
+<script src="data/curiosidades-1.js"></script>
+<script src="data/curiosidades-2.js"></script>
+<script src="data/curiosidades-3.js"></script>
+<script src="data/curiosidades-4.js"></script>
+<script src="data/curiosidades-5.js"></script>
+<script src="data/curiosidades-6.js"></script>
+<script src="data/curiosidades-7.js"></script>
+<script src="data/curiosidades-8.js"></script>
+<script src="data/curiosidades-9.js"></script>
+<script src="data/curiosidades-10.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

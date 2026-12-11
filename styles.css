@@ -1,0 +1,152 @@
+/* Aniol descubre · estética de mapa del tesoro */
+@font-face{font-family:"Fell";src:url(fonts/imfell.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Fell SC";src:url(fonts/imfell-sc.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Alegreya";src:url(fonts/alegreya.woff2) format("woff2");font-weight:400 900;font-display:swap}
+
+:root{
+  --bg:#E8D4A8; --paper:#F3E4C4; --paper2:#EAD6AC;
+  --ink:#3A2716; --soft:#7A5F42; --line:rgba(74,48,24,.38);
+  --red:#A8352A; --red-d:#7D2219; --sea:#2F5D6B; --sea-l:rgba(47,93,107,.12);
+  --gold:#B8862B; --gold-l:rgba(184,134,43,.14); --green:#46603A;
+  --r:8px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .23 0 0 0 0 .1 0 0 0 .16 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:"Alegreya",Georgia,serif;font-size:18px;line-height:1.5;
+  background:
+    var(--noise),
+    radial-gradient(ellipse at 50% 40%, rgba(255,246,220,.55), rgba(255,246,220,0) 60%),
+    radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 55%, rgba(110,70,30,.28) 100%),
+    repeating-linear-gradient(0deg, rgba(74,48,24,.05) 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(90deg, rgba(74,48,24,.05) 0 1px, transparent 1px 64px),
+    var(--bg);
+  background-attachment:fixed}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+a{color:var(--sea)}
+#app{max-width:560px;margin:0 auto;padding:calc(var(--safe-t) + 14px) 16px calc(var(--safe-b) + 104px)}
+
+/* cabecera */
+.top{display:flex;align-items:center;gap:12px}
+.rosa{width:54px;height:54px;flex:none;color:var(--ink);opacity:.85;animation:rumbo 40s linear infinite}
+@keyframes rumbo{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion: reduce){.rosa{animation:none}}
+.eyebrow{font-family:"Fell SC",Georgia,serif;font-size:14px;letter-spacing:.12em;color:var(--red)}
+.hi{font-family:"Fell",Georgia,serif;font-size:27px;line-height:1.08}
+.sub{color:var(--soft);font-size:15px;font-style:italic;margin-top:2px}
+
+/* travesía del año: de un cumpleaños al siguiente */
+.voyage{margin:12px 2px 0;color:var(--ink)}
+.voyage svg{display:block;width:100%;height:auto;aspect-ratio:320/44;overflow:visible}
+.voyage-lab{font-family:"Fell SC",Georgia,serif;font-size:15px;letter-spacing:.04em;text-align:center;color:var(--soft);margin-top:2px}
+.voyage-lab b{font-family:"Fell",Georgia,serif;font-weight:400;font-size:19px;color:var(--ink);letter-spacing:0}
+
+/* navegación de días */
+.daynav{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0 12px}
+.nav{width:42px;height:42px;border-radius:50%;font-family:"Fell",Georgia,serif;font-size:28px;line-height:1;padding-bottom:4px;
+  background:var(--paper);border:1.5px solid var(--line);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px var(--line)}
+.nav:disabled{opacity:.3}
+.daylabel{min-width:170px;text-align:center;font-family:"Fell",Georgia,serif;font-size:21px}
+
+/* cumpleaños: sello de lacre */
+.bday{position:relative;margin:0 0 16px;padding:16px 18px 16px 86px;min-height:84px;display:flex;align-items:center;
+  font-family:"Fell",Georgia,serif;font-size:21px;line-height:1.2;color:var(--paper);
+  background:var(--red);border-radius:var(--r);box-shadow:0 2px 0 var(--red-d),0 8px 22px rgba(60,20,10,.25)}
+.bday::before{content:"✦";position:absolute;left:16px;top:50%;transform:translateY(-50%) rotate(-8deg);width:56px;height:56px;border-radius:50%;
+  display:grid;place-items:center;font-size:26px;color:var(--red);background:var(--paper);box-shadow:0 0 0 3px var(--red-d) inset,0 0 0 6px var(--paper) inset,0 0 0 7px var(--red-d) inset}
+
+/* hojas de pergamino */
+.card{position:relative;background:var(--noise),linear-gradient(170deg,#F7EBCF,var(--paper) 40%,var(--paper2));
+  border-radius:var(--r);padding:22px 20px 22px;
+  box-shadow:0 1px 0 rgba(74,48,24,.25),0 12px 28px rgba(74,48,24,.22),inset 0 0 40px rgba(150,100,40,.18);
+  animation:desplegar .4s ease}
+.card::before{content:"";position:absolute;inset:7px;border:1.5px dashed var(--line);border-radius:4px;pointer-events:none}
+@keyframes desplegar{from{transform:translateY(8px) scaleY(.98);opacity:0}to{transform:none;opacity:1}}
+
+.kicker{position:relative;display:inline-block;font-family:"Fell SC",Georgia,serif;font-size:15px;letter-spacing:.05em;
+  color:var(--paper);background:var(--red);padding:4px 18px 5px;margin-left:-6px;
+  clip-path:polygon(0 0,100% 0,calc(100% - 9px) 50%,100% 100%,0 100%,9px 50%)}
+.art .kicker{background:var(--sea)}
+.fact .kicker{background:var(--green)}
+h1{font-family:"Fell",Georgia,serif;font-weight:400;font-size:33px;line-height:1.08;margin:14px 0 4px}
+.who{color:var(--soft);font-style:italic;font-size:18px}
+.lab.tell{margin-top:18px;font-family:"Fell SC",Georgia,serif;font-size:16px;letter-spacing:.08em;color:var(--red);display:flex;align-items:center;gap:10px}
+.lab.tell::after{content:"";flex:1;border-top:1.5px dashed var(--line)}
+.story{font-size:20px;line-height:1.5;margin:4px 0 0}
+
+.block{position:relative;margin-top:16px;border-radius:6px;padding:12px 15px 13px;border:1.5px dashed var(--line)}
+.block .lab{font-family:"Fell SC",Georgia,serif;font-size:15px;letter-spacing:.06em;margin-bottom:2px}
+.q{background:rgba(168,53,42,.08);border-color:rgba(168,53,42,.45)}
+.q .lab{color:var(--red)}
+.find{background:var(--sea-l);border-color:rgba(47,93,107,.45)}
+.find .lab{color:var(--sea)}
+.extra{background:var(--gold-l);border-color:rgba(184,134,43,.55)}
+.extra .lab{color:#8A6114}
+details.extra summary{list-style:none;font-weight:700;font-size:15px;color:#8A6114;cursor:pointer}
+details.extra summary::-webkit-details-marker{display:none}
+details.extra[open] summary{margin-bottom:6px}
+.meta{margin-top:14px;font-size:15px;color:var(--soft);font-style:italic}
+
+/* botones */
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 18px;border-radius:6px;
+  font-family:"Fell",Georgia,serif;font-size:19px;text-decoration:none;color:var(--paper)}
+.btn.big{flex:1 1 100%;font-size:20px;padding:15px}
+.spotify{background:#1F7A45;box-shadow:0 2px 0 #145531,inset 0 0 0 2px rgba(243,228,196,.25)}
+.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.done{flex:1 1 100%;background:transparent;color:var(--ink);border:2px dashed var(--ink)}
+.done.is-done{background:var(--red);color:var(--paper);border:2px solid var(--red-d);transform:rotate(-1.2deg);box-shadow:0 2px 0 var(--red-d)}
+.btn svg{width:22px;height:22px}
+
+/* cuadro: marco dorado */
+.frame{margin:16px 0 0;padding:10px;background:linear-gradient(135deg,#8A6224,#D2A75A 30%,#7A541C 55%,#C99A48 80%,#6E4A18);border-radius:4px;
+  box-shadow:0 8px 20px rgba(60,35,10,.35)}
+.frame-in{background:#2B2117;min-height:220px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px rgba(0,0,0,.4),inset 0 0 18px rgba(0,0,0,.6)}
+.frame img{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;cursor:zoom-in}
+.frame .loading{color:#E9D9B5;font-style:italic;padding:40px;text-align:center}
+.frame .loading a{color:#F3D68F}
+.museum{display:flex;align-items:center;gap:8px;font-size:16px;color:var(--soft);margin-top:10px;font-style:italic}
+.xmark{position:relative;flex:none;width:14px;height:14px}
+.xmark::before,.xmark::after{content:"";position:absolute;left:50%;top:-1px;width:3px;height:16px;margin-left:-1.5px;background:var(--red);border-radius:2px;transform:rotate(45deg)}
+.xmark::after{transform:rotate(-45deg)}
+
+/* curiosidad: sello */
+.emoji{width:96px;height:96px;margin:16px 0 0;border-radius:50%;display:grid;place-items:center;font-size:50px;line-height:1;
+  border:2px dashed var(--green);box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6.5px rgba(70,96,58,.55);
+  filter:sepia(.85) saturate(1.3) hue-rotate(-12deg);transform:rotate(-6deg)}
+
+/* pestañas: tira de pergamino */
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 12px);width:min(528px,calc(100% - 28px));display:flex;gap:4px;
+  padding:6px;border-radius:10px;z-index:5;background:var(--noise),var(--paper);
+  box-shadow:0 10px 30px rgba(74,48,24,.35),inset 0 0 0 1.5px var(--line),inset 0 0 0 5px var(--paper),inset 0 0 0 6px rgba(74,48,24,.2)}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 4px 6px;border-radius:6px;font-family:"Fell SC",Georgia,serif;font-size:14px;letter-spacing:.03em;color:var(--soft);position:relative}
+.tab .ti{width:26px;height:26px}
+.tab.active{color:var(--paper)}
+.tab.active[data-tab=cancion]{background:var(--red)}
+.tab.active[data-tab=cuadro]{background:var(--sea)}
+.tab.active[data-tab=curiosidad]{background:var(--green)}
+/* X en el mapa: ya se lo has contado */
+.tab .dot{position:absolute;top:4px;right:calc(50% - 26px);width:16px;height:16px;display:none}
+.tab .dot::before,.tab .dot::after{content:"";position:absolute;left:6.5px;top:-1px;width:3px;height:18px;background:var(--red);border-radius:2px;transform:rotate(45deg)}
+.tab .dot::after{transform:rotate(-45deg)}
+.tab.active .dot::before,.tab.active .dot::after{background:var(--paper)}
+.tab.seen .dot{display:block}
+
+/* visor */
+.viewer{position:fixed;inset:0;background:rgba(28,20,12,.95);z-index:20;display:flex;align-items:center;justify-content:center;padding:calc(var(--safe-t) + 10px) 10px calc(var(--safe-b) + 10px)}
+.viewer img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .close{position:absolute;top:calc(var(--safe-t) + 12px);right:14px;width:44px;height:44px;border-radius:50%;background:rgba(243,228,196,.15);color:#F3E4C4;font-size:20px}
+
+/* de noche: el mapa a la luz de una vela */
+@media (prefers-color-scheme: dark){
+  :root{--bg:#1F1912;--paper:#30271C;--paper2:#2A2218;--ink:#F0E2C4;--soft:#C2AB86;--line:rgba(240,226,196,.28);
+    --red:#C2483A;--red-d:#8E2C22;--sea:#4F8796;--sea-l:rgba(79,135,150,.16);--gold-l:rgba(200,155,70,.14);--green:#6A8A57}
+  body{background:var(--noise),radial-gradient(ellipse at 50% 30%, rgba(255,190,110,.10), rgba(0,0,0,0) 60%),repeating-linear-gradient(0deg, rgba(240,226,196,.04) 0 1px, transparent 1px 64px),repeating-linear-gradient(90deg, rgba(240,226,196,.04) 0 1px, transparent 1px 64px),var(--bg);background-attachment:fixed}
+  .card{background:var(--noise),linear-gradient(170deg,#3A2F22,var(--paper) 40%,var(--paper2));box-shadow:0 12px 28px rgba(0,0,0,.45),inset 0 0 40px rgba(0,0,0,.25)}
+  .extra .lab,details.extra summary{color:#DDB462}
+  .bday::before{background:#F0E2C4}
+  .emoji{box-shadow:inset 0 0 0 5px var(--paper),inset 0 0 0 6.5px rgba(106,138,87,.6)}
+}
