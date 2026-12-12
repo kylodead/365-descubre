@@ -21,6 +21,12 @@ Cada ficha tiene: **Cuéntale** (la historia, escrita para que se la puedas leer
   - 7–8 años: añade el año de cada obra y el dato pasa a ser "cuéntale también".
   - 9 años o más: además, enlaces para investigar (Wikipedia, YouTube).
 - El 29 de marzo sale una felicitación de cumpleaños.
+- **Monedas, mapa y medallas**:
+  - Cada cosa que marcas como contada vale 1 moneda de oro, y cada película vista, 3.
+  - Arriba a la derecha está el contador. Si lo pulsas, se abre el **mapa de tesoros**: 20 destinos (Playa de las Conchas, Isla de la Música, Ciudad Perdida… hasta El Gran Tesoro de Aniol, con 5.000 monedas), la racha de días seguidos y 16 medallas.
+  - Cuando llegas a un destino nuevo o ganas una medalla, sale un aviso.
+  - Todo se calcula con las marcas de «contado» que guarda el iPhone.
+- **Cine en casa**: los fines de semana y los festivos nacionales aparece una cuarta pestaña, **Cine**, con una película de culto para ver con Aniol, adecuada a su edad: cartel, qué contarle antes, en qué fijarse, de qué hablar después, un dato de cinéfilo y, si hace falta, un aviso («Ojo, papá»). La película es la misma el sábado y el domingo; cada festivo entre semana (Navidad, Reyes, Viernes Santo…) tiene la suya. Botones para buscar dónde verla (JustWatch) y su ficha en FilmAffinity.
 - Arriba, una ruta del tesoro marca en qué día va el año de Aniol (de un cumpleaños al siguiente: 365 días, o 366 si hay 29 de febrero). La X es su próximo cumpleaños.
 - Estética de mapa del tesoro. Las fuentes (IM Fell English y Alegreya, licencia OFL) van dentro de la carpeta `fonts`, así que se ven bien también sin conexión.
 - Funciona sin conexión una vez abierta.
@@ -37,6 +43,8 @@ El contenido va en **tandas**, una por archivo. Cada tanda nueva se pone **al fi
 | 4 (dic-2029 → dic-2030) | canciones 5 · cuadros 7 y 8 · curiosidades 7 y 8 | 365 | 365 | 365 |
 | 5 (dic-2030 → dic-2031) | canciones 6 · cuadros 9 y 10 · curiosidades 9 y 10 | 365 | 365 | 365 |
 | **Total** | | **1.826** (hasta 10-dic-2031) | **1.826** (hasta 10-dic-2031) | **1.826** (hasta 10-dic-2031) |
+
+Cine en casa: `data/peliculas-1.js` a `peliculas-5.js`, una por año (60, 61, 60, 59 y 59 películas): **299 películas**, hasta el 8-dic-2031. Van en orden, sin barajar, para que las de Navidad caigan en Navidad.
 
 Desde el año 3, las tres listas terminan el mismo día. `tools/reserva/` está vacía: las canciones sobrantes del año 3 se usaron en el año 4.
 

@@ -21,6 +21,7 @@
     <symbol id="i-nota" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="6.2" cy="18" rx="3" ry="2.4" fill="currentColor"/><ellipse cx="17.2" cy="16" rx="3" ry="2.4" fill="currentColor"/></symbol>
     <symbol id="i-cuadro" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="1" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="5.5" y="7" width="13" height="10" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M5.5 15.5 9.5 11l3 3 2-2 3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="15.5" cy="9.5" r="1.2" fill="currentColor"/></symbol>
     <symbol id="i-catalejo" viewBox="0 0 24 24"><path d="M2.5 15.5 15 8.2l1.8 3.1L4.3 18.6Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M15 8.2 19.3 5.7l2.2 3.8-4.3 2.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9.2 14.6 7.5 21M9.2 14.6 13 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-cine" viewBox="0 0 24 24"><rect x="2.5" y="9" width="19" height="12" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M2.8 8.6 20 4.2l.9 3.4L3.7 12Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M7.2 7.4 9.6 10.4M11.6 6.3l2.4 3M16 5.2l2.3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M6 14h12M6 17h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></symbol>
   </defs>
 </svg>
 <div id="app">
@@ -31,6 +32,7 @@
       <div class="hi" id="hi">Para contarle a Aniol</div>
       <div class="sub" id="sub"></div>
     </div>
+    <button class="cofre" id="cofre" aria-label="Mapa de tesoros"><i class="moneda"></i><b id="cofre-n">0</b></button>
   </header>
 
   <div class="voyage" id="voyage" aria-hidden="true">
@@ -56,14 +58,24 @@
     <section class="card song" id="tab-cancion"></section>
     <section class="card art" id="tab-cuadro" hidden></section>
     <section class="card fact" id="tab-curiosidad" hidden></section>
+    <section class="card cine" id="tab-cine" hidden></section>
   </main>
 
   <nav class="tabs">
     <button class="tab active" data-tab="cancion"><svg class="ti" aria-hidden="true"><use href="#i-nota"/></svg><span>Canción</span><i class="dot"></i></button>
     <button class="tab" data-tab="cuadro"><svg class="ti" aria-hidden="true"><use href="#i-cuadro"/></svg><span>Cuadro</span><i class="dot"></i></button>
     <button class="tab" data-tab="curiosidad"><svg class="ti" aria-hidden="true"><use href="#i-catalejo"/></svg><span>Curiosidad</span><i class="dot"></i></button>
+    <button class="tab" data-tab="cine" hidden><svg class="ti" aria-hidden="true"><use href="#i-cine"/></svg><span>Cine</span><i class="dot"></i></button>
   </nav>
 </div>
+
+<div id="mapa" class="mapa" hidden>
+  <div class="mapa-in">
+    <button class="close" id="mapa-close" aria-label="Cerrar">✕</button>
+    <div id="mapa-body"></div>
+  </div>
+</div>
+<div id="toast" class="toast" hidden></div>
 
 <div id="viewer" class="viewer" hidden><img alt=""><button class="close" aria-label="Cerrar">✕</button></div>
 
@@ -95,6 +107,11 @@
 <script src="data/curiosidades-8.js"></script>
 <script src="data/curiosidades-9.js"></script>
 <script src="data/curiosidades-10.js"></script>
+<script src="data/peliculas-1.js"></script>
+<script src="data/peliculas-2.js"></script>
+<script src="data/peliculas-3.js"></script>
+<script src="data/peliculas-4.js"></script>
+<script src="data/peliculas-5.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

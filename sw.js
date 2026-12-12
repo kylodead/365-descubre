@@ -1,5 +1,5 @@
 // Service worker: la app funciona sin conexión y se actualiza sola al subir cambios a GitHub.
-const VERSION = "v8";
+const VERSION = "v10";
 const SHELL = "aniol-shell-" + VERSION;
 const IMGS = "aniol-imgs";
 // Los archivos de /data se guardan solos la primera vez que se abren (ver "fetch").

@@ -51,6 +51,41 @@ function itemsFor(d){
   return { cancion: CAL.cancion[n], cuadro: CAL.cuadro[n], curiosidad: CAL.curiosidad[n] };
 }
 
+// ───────── Cine en casa: fines de semana y festivos nacionales ─────────
+// Una película por fin de semana (la misma sábado y domingo) y otra por cada festivo nacional entre semana.
+// Las películas van en el orden en que están escritas (no se barajan): así las de Navidad caen en Navidad.
+const CINE = (window.DATA.peliculas || []).flatMap(ch => ch.items);
+function easter(y){ // Domingo de Pascua (algoritmo de Butcher)
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25),
+    g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4,
+    l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+const FIXED_HOL = { "1-1": "Año Nuevo", "1-6": "Reyes", "5-1": "Día del Trabajo", "8-15": "La Asunción", "10-12": "Fiesta Nacional",
+  "11-1": "Todos los Santos", "12-6": "Día de la Constitución", "12-8": "La Inmaculada", "12-25": "Navidad" };
+function holidayName(d){
+  const f = FIXED_HOL[`${d.getMonth() + 1}-${d.getDate()}`];
+  if (f) return f;
+  return dayNum(d) === dayNum(easter(d.getFullYear())) - 2 ? "Viernes Santo" : null;
+}
+const isWeekend = d => d.getDay() === 0 || d.getDay() === 6;
+// Día en que empieza la «sesión» de cine que toca ese día (el sábado si es fin de semana), o null si no hay cine
+function cineStart(d){
+  if (d.getDay() === 6) return d;
+  if (d.getDay() === 0) { const sat = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1); return dayNum(sat) < dayNum(START) ? d : sat; }
+  return holidayName(d) ? d : null;
+}
+function cineFor(d){
+  const s = cineStart(d);
+  if (!s || dayNum(s) < dayNum(START)) return null;
+  let n = 0;
+  for (let t = new Date(START); dayNum(t) < dayNum(s); t.setDate(t.getDate() + 1)) {
+    const w = t.getDay();
+    if (w === 6 || (w === 0 && dayNum(t) === dayNum(START)) || (w >= 1 && w <= 5 && holidayName(t))) n++;
+  }
+  return { key: keyOf(s), film: CINE[n], fest: !isWeekend(s) ? holidayName(s) : (holidayName(d) || null) };
+}
+
 // ───────── Estado ─────────
 let offset = 0;            // 0 = hoy, -1 = ayer…
 let tab = "cancion";
@@ -75,9 +110,11 @@ function extraBlock(text, level){
   if (!text) return "";
   return `<div class="block extra"><div class="lab">${level === 1 ? "Para ti, por si pregunta" : "Cuéntale también"}</div>${esc(text)}</div>`;
 }
+const doneKey = kind => kind === "cine" ? (cineFor(viewDate())?.key || keyOf(viewDate())) : keyOf(viewDate());
+const doneText = (kind, on) => kind === "cine" ? (on ? "✗ ¡Vista! Tesoro marcado" : "Ya la hemos visto") : (on ? DONE_ON : DONE_OFF);
 function doneBtn(kind){
-  const k = keyOf(viewDate()), is = done[k]?.[kind];
-  return `<button class="btn ${is ? "is-done" : ""} done" data-done="${kind}">${is ? DONE_ON : DONE_OFF}</button>`;
+  const is = done[doneKey(kind)]?.[kind];
+  return `<button class="btn ${is ? "is-done" : ""} done" data-done="${kind}">${doneText(kind, is)}</button>`;
 }
 const DONE_ON = "✗ ¡Contado! Tesoro marcado", DONE_OFF = "Ya se lo he contado";
 const story = txt => `<div class="lab tell">Cuéntale</div><p class="story">${esc(txt)}</p>`;
@@ -87,7 +124,7 @@ const minOffset = () => -Math.min(C.diasAtras, Math.max(0, calIndex(today())));
 
 // ───────── Render ─────────
 function render(){
-  const d = viewDate(), age = ageOn(d), level = levelFor(age), it = itemsFor(d);
+  const d = viewDate(), age = ageOn(d), level = levelFor(age), it = itemsFor(d), cine = cineFor(d);
   document.body.className = "lvl-" + level;
 
   $("#hi").textContent = `Para contarle a ${C.nombre}`;
@@ -149,11 +186,40 @@ function render(){
     <div class="row">${doneBtn("curiosidad")}</div>`;
   } else $("#tab-curiosidad").innerHTML = emptyCard("curiosidades");
 
-  current = it;
-  updateStars();
+  // Cine en casa
+  const cineTab = document.querySelector('.tab[data-tab="cine"]');
+  cineTab.hidden = !cine;
+  document.querySelector(".tabs").classList.toggle("four", !!cine);
+  if (cine) {
+    const m = cine.film;
+    if (m) {
+      const dur = m.min ? ` · ${Math.floor(m.min / 60) ? Math.floor(m.min / 60) + " h " : ""}${m.min % 60 ? (m.min % 60) + " min" : ""}` : "";
+      const q = encodeURIComponent(m.t);
+      $("#tab-cine").innerHTML = `
+    <span class="kicker">Cine en casa · ${cine.fest ? "Festivo: " + esc(cine.fest) : "Fin de semana"}</span>
+    <h1>${esc(m.t)}</h1>
+    ${m.o && m.o !== m.t ? `<div class="orig">${esc(m.o)}</div>` : ""}
+    <div class="who">${esc(m.d)} · ${m.y}${dur}</div>
+    <div class="poster"><div class="frame-in" id="poster"><div class="loading">Buscando el cartel…</div></div></div>
+    <div class="lab tell">Cuéntale antes de verla</div><p class="story">${esc(m.h)}</p>
+    ${m.ojo ? `<div class="block ojo"><div class="lab">Ojo, papá</div>${esc(m.ojo)}</div>` : ""}
+    ${m.b ? `<div class="block find"><div class="lab">Fijaos en…</div>${esc(m.b)}</div>` : ""}
+    <div class="block q"><div class="lab">Para hablar después</div>${esc(m.p)}</div>
+    ${m.x ? `<div class="block extra"><div class="lab">Dato de cinéfilo</div>${esc(m.x)}</div>` : ""}
+    <div class="row">
+      <a class="btn ghost" href="https://www.justwatch.com/es/buscar?q=${q}" target="_blank" rel="noopener">Dónde verla</a>
+      <a class="btn ghost" href="https://www.filmaffinity.com/es/search.php?stext=${q}" target="_blank" rel="noopener">FilmAffinity</a>
+    </div>
+    <div class="row">${doneBtn("cine")}</div>`;
+      loadPoster(m);
+    } else $("#tab-cine").innerHTML = emptyCard("películas");
+  } else if (tab === "cine") tab = "cancion";
+
+  current = it; currentFilm = cine?.film || null;
+  updateStars(); updateCofre();
   showTab(tab, false);
 }
-let current = null;
+let current = null, currentFilm = null;
 
 // Travesía del año de Aniol: de un cumpleaños al siguiente (365 días, o 366 si hay 29 de febrero)
 const bdayIn = y => new Date(y, BIRTH[1] - 1, BIRTH[2]);
@@ -172,14 +238,13 @@ function drawVoyage(d, age){
 }
 
 function updateStars(){
-  const k = keyOf(viewDate());
-  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("seen", !!done[k]?.[b.dataset.tab]));
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("seen", !!done[doneKey(b.dataset.tab)]?.[b.dataset.tab]));
 }
 
 function showTab(name, scroll = true){
   tab = name;
   document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
-  ["cancion", "cuadro", "curiosidad"].forEach(t => { $("#tab-" + t).hidden = t !== name; });
+  ["cancion", "cuadro", "curiosidad", "cine"].forEach(t => { $("#tab-" + t).hidden = t !== name; });
   if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -222,6 +287,133 @@ async function loadArt(a){
   img.src = src;
 }
 
+// ───────── Carteles de las películas (Wikipedia, con caché) ─────────
+async function filmPoster(m){
+  const key = "film:" + (m.w || m.t);
+  if (imgCache[key]) return imgCache[key];
+  const API = "https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=800&pilicense=any";
+  const pick = r => Object.values(r.query?.pages || {}).sort((x, y) => (x.index || 0) - (y.index || 0)).find(p => p.thumbnail)?.thumbnail.source;
+  let src = null;
+  try {
+    if (m.w) src = pick(await fetch(API + "&titles=" + encodeURIComponent(m.w)).then(r => r.json()));
+    if (!src) src = pick(await fetch(API + "&generator=search&gsrlimit=3&gsrsearch=" + encodeURIComponent(`${m.o || m.t} ${m.y} film`)).then(r => r.json()));
+  } catch { return null; }
+  if (src) { imgCache[key] = src; store.set("imgs", imgCache); }
+  return src;
+}
+async function loadPoster(m){
+  const src = await filmPoster(m);
+  const fr = $("#poster");
+  if (!fr || currentFilm !== m) return;
+  if (!src) {
+    fr.innerHTML = `<div class="loading">No he podido cargar el cartel ahora.<br><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(m.t + " " + m.y + " cartel")}" target="_blank" rel="noopener">Verlo en Google Imágenes</a></div>`;
+    return;
+  }
+  const img = new Image();
+  img.alt = `Cartel de ${m.t}`;
+  img.onload = () => { fr.innerHTML = ""; fr.appendChild(img); };
+  img.onerror = () => { delete imgCache["film:" + (m.w || m.t)]; store.set("imgs", imgCache); fr.innerHTML = `<div class="loading">No he podido cargar el cartel.</div>`; };
+  img.onclick = () => { const v = $("#viewer"); v.querySelector("img").src = src; v.querySelector("img").alt = img.alt; v.hidden = false; };
+  img.src = src;
+}
+
+// ───────── Tesoros: monedas, mapa de hitos y medallas ─────────
+// Cada cosa contada = 1 moneda de oro. Cada película vista = 3 monedas.
+const HITOS = [
+  [0, "Puerto de partida", "Aquí empieza el viaje."],
+  [10, "Playa de las Conchas", "Las primeras diez monedas."],
+  [25, "Faro del Primer Destello", "Ya se ve la luz del faro."],
+  [50, "Cueva del Eco", "Cincuenta historias contadas."],
+  [75, "Bahía de las Ballenas", "Las ballenas os saludan."],
+  [100, "Isla de la Música", "¡Cien monedas!"],
+  [150, "Bosque de los Pinceles", "Los árboles pintan solos."],
+  [200, "Volcán de las Curiosidades", "Del volcán salen preguntas."],
+  [300, "Cine del Acantilado", "Una pantalla frente al mar."],
+  [400, "Puente de las Lianas", "Cruzando la selva."],
+  [500, "Mar de los Sargazos", "El mar sin costas."],
+  [650, "Montaña del Cóndor", "Desde aquí se ve todo el mapa."],
+  [800, "Desierto de las Arenas que Cantan", "La arena suena bajo los pies."],
+  [1000, "Ciudad Perdida", "¡Mil monedas de oro!"],
+  [1250, "Glaciar Azul", "Hielo de mil años."],
+  [1500, "Templo de la Luna", "Escrito en piedra: aquí estuvo Aniol."],
+  [2000, "Archipiélago de las Estrellas", "Dos mil historias compartidas."],
+  [2500, "Isla del Dragón", "El dragón custodia el camino."],
+  [3000, "Barco Fantasma", "Tres mil: ya sois leyenda."],
+  [4000, "Montaña de Cristal", "Casi al final del mapa."],
+  [5000, "El Gran Tesoro de Aniol", "Cinco mil monedas: el tesoro sois vosotros."]
+];
+const MEDALLAS = [
+  ["⚓", "Leva anclas", "Primera cosa contada", s => s.total >= 1],
+  ["🗓️", "Semana de marinero", "7 días seguidos", s => s.mejorRacha >= 7],
+  ["🧭", "Mes de navegante", "30 días seguidos", s => s.mejorRacha >= 30],
+  ["🏝️", "Cien días en el mar", "100 días seguidos", s => s.mejorRacha >= 100],
+  ["⭐", "Día perfecto", "Canción, cuadro y curiosidad el mismo día", s => s.perfectos >= 1],
+  ["🌟", "Diez días perfectos", "10 días con las tres cosas", s => s.perfectos >= 10],
+  ["🎵", "Oído fino", "50 canciones", s => s.c.cancion >= 50],
+  ["🎻", "Director de orquesta", "250 canciones", s => s.c.cancion >= 250],
+  ["🖼️", "Ojo de pintor", "50 cuadros", s => s.c.cuadro >= 50],
+  ["🏛️", "Conservador del Prado", "250 cuadros", s => s.c.cuadro >= 250],
+  ["🔭", "Pequeño sabio", "50 curiosidades", s => s.c.curiosidad >= 50],
+  ["📚", "Enciclopedia andante", "250 curiosidades", s => s.c.curiosidad >= 250],
+  ["🍿", "Palomitas", "10 películas vistas", s => s.c.cine >= 10],
+  ["🎬", "Cinéfilo", "50 películas vistas", s => s.c.cine >= 50],
+  ["🎞️", "Filmoteca", "150 películas vistas", s => s.c.cine >= 150],
+  ["🎂", "Tesoro de cumpleaños", "Contar algo un 29 de marzo", s => s.cumple]
+];
+function stats(){
+  const c = { cancion: 0, cuadro: 0, curiosidad: 0, cine: 0 }, dias = new Set();
+  let perfectos = 0, cumple = false;
+  for (const [k, v] of Object.entries(done)) {
+    let any = false;
+    for (const kind in c) if (v?.[kind]) { c[kind]++; any = true; }
+    if (any) { dias.add(k); if (k.endsWith(`-${String(BIRTH[1]).padStart(2,"0")}-${String(BIRTH[2]).padStart(2,"0")}`)) cumple = true; }
+    if (v?.cancion && v?.cuadro && v?.curiosidad) perfectos++;
+  }
+  const total = c.cancion + c.cuadro + c.curiosidad + c.cine, oro = c.cancion + c.cuadro + c.curiosidad + 3 * c.cine;
+  // Rachas: días seguidos con algo contado
+  const nums = [...dias].map(k => { const [y, m, d] = k.split("-").map(Number); return dayNum(new Date(y, m - 1, d)); }).sort((a, b) => a - b);
+  let mejorRacha = 0, run = 0;
+  nums.forEach((n, i) => { run = i && n === nums[i - 1] + 1 ? run + 1 : 1; mejorRacha = Math.max(mejorRacha, run); });
+  const set = new Set(nums); let t = dayNum(today()); if (!set.has(t)) t--;
+  let racha = 0; while (set.has(t)) { racha++; t--; }
+  return { c, total, oro, perfectos, cumple, racha, mejorRacha };
+}
+const hitoIdx = oro => HITOS.reduce((i, h, j) => oro >= h[0] ? j : i, 0);
+function updateCofre(){ $("#cofre-n").textContent = stats().oro; }
+function renderMapa(){
+  const s = stats(), cur = hitoIdx(s.oro), next = HITOS[cur + 1];
+  const pct = next ? Math.round(100 * (s.oro - HITOS[cur][0]) / (next[0] - HITOS[cur][0])) : 100;
+  $("#mapa-body").innerHTML = `
+    <div class="eyebrow">El mapa de ${esc(C.nombre)}</div>
+    <h1 class="mapa-t">${s.oro} monedas de oro</h1>
+    <div class="mapa-stats">
+      <div><b>${s.c.cancion}</b>canciones</div><div><b>${s.c.cuadro}</b>cuadros</div>
+      <div><b>${s.c.curiosidad}</b>curiosidades</div><div><b>${s.c.cine}</b>películas</div>
+    </div>
+    <div class="racha">Racha: <b>${s.racha}</b> ${s.racha === 1 ? "día" : "días"} seguidos · Mejor racha: <b>${s.mejorRacha}</b></div>
+    ${next ? `<div class="prox">Próximo destino: <b>${next[1]}</b> · faltan ${next[0] - s.oro} monedas<div class="barra"><i style="width:${pct}%"></i></div></div>` : `<div class="prox"><b>¡Habéis llegado al Gran Tesoro!</b></div>`}
+    <div class="ruta">${HITOS.map((h, i) => `
+      <div class="hito ${i <= cur ? "ok" : i === cur + 1 ? "next" : ""} ${i % 2 ? "der" : "izq"}">
+        <span class="pin">${i <= cur ? "" : i === cur + 1 ? "?" : ""}</span>
+        <div><b>${h[1]}</b><small>${h[0]} monedas · ${i <= cur ? h[2] : i === cur + 1 ? "Rumbo aquí" : "Por descubrir"}</small></div>
+      </div>`).join("")}
+    </div>
+    <h2 class="med-t">Medallas</h2>
+    <div class="medallas">${MEDALLAS.map(m => { const ok = m[3](s); return `<div class="medalla ${ok ? "ok" : ""}"><span>${m[0]}</span><b>${m[1]}</b><small>${m[2]}</small></div>`; }).join("")}</div>
+    <p class="mapa-nota">Cada cosa que le cuentas es una moneda de oro, y cada película que veis juntos, tres.</p>`;
+}
+let toastT = null;
+function toast(msg){
+  const t = $("#toast"); t.innerHTML = msg; t.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3800);
+}
+function premios(antes, despues){
+  const h0 = hitoIdx(antes.oro), h1 = hitoIdx(despues.oro);
+  if (h1 > h0) return toast(`<b>¡Nuevo destino!</b> Habéis llegado a ${HITOS[h1][1]}`);
+  const m = MEDALLAS.find(m => !m[3](antes) && m[3](despues));
+  if (m) return toast(`<b>${m[0]} ¡Nueva medalla!</b> ${m[1]}`);
+}
+
 // ───────── Spotify ─────────
 function openSpotify(q){
   const enc = encodeURIComponent(q);
@@ -239,29 +431,34 @@ document.addEventListener("click", e => {
   if (t.id === "prev" && offset > minOffset()) { offset--; return render(); }
   if (t.id === "next" && offset < 0) { offset++; return render(); }
   if (t.dataset.spotify) return openSpotify(t.dataset.spotify);
+  if (t.id === "cofre") { renderMapa(); $("#mapa").hidden = false; return; }
+  if (t.id === "mapa-close") { $("#mapa").hidden = true; return; }
   if (t.dataset.done) {
-    const k = keyOf(viewDate()), kind = t.dataset.done;
+    const antes = stats();
+    const kind = t.dataset.done, k = doneKey(kind);
     done[k] = done[k] || {};
     done[k][kind] = !done[k][kind];
     store.set("done", done);
     t.classList.toggle("is-done", done[k][kind]);
-    t.textContent = done[k][kind] ? DONE_ON : DONE_OFF;
-    return updateStars();
+    t.textContent = doneText(kind, done[k][kind]);
+    updateStars(); updateCofre();
+    if (done[k][kind]) premios(antes, stats());
+    return;
   }
   if (t.classList.contains("viewer") || t.classList.contains("close")) $("#viewer").hidden = true;
 });
 
 // Deslizar a los lados para cambiar de pestaña
 let sx = null, sy = null;
-const order = ["cancion", "cuadro", "curiosidad"];
+const order = () => [...document.querySelectorAll(".tab")].filter(b => !b.hidden).map(b => b.dataset.tab);
 $("#main").addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
 $("#main").addEventListener("touchend", e => {
   if (sx === null) return;
   const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
   sx = null;
   if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-    const i = order.indexOf(tab) + (dx < 0 ? 1 : -1);
-    if (i >= 0 && i < order.length) showTab(order[i]);
+    const o = order(), i = o.indexOf(tab) + (dx < 0 ? 1 : -1);
+    if (i >= 0 && i < o.length) showTab(o[i]);
   }
 }, { passive: true });
 

@@ -14,5 +14,5 @@ window.CONFIG = {
 
 // Las fichas van en tandas (archivos de /data). Cada tanda nueva se añade AL FINAL del calendario,
 // así lo que ya ha salido no cambia nunca. No se edita ni se reordena una tanda ya publicada.
-window.DATA = { canciones: [], cuadros: [], curiosidades: [] };
+window.DATA = { canciones: [], cuadros: [], curiosidades: [], peliculas: [] };
 window.addChunk = (tipo, id, items) => window.DATA[tipo].push({ id, items });
